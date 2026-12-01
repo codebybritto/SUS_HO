@@ -22,6 +22,9 @@ const sanitizeValue = (val?: string): string => {
 
 const resolveSupabaseUrl = (): string => {
   const envVal = sanitizeValue(import.meta.env.VITE_SUPABASE_URL as string | undefined);
+  if (envVal === 'SAME_ORIGIN' && typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin.replace(/\/+$/, '');
+  }
   if (
     envVal &&
     (envVal.startsWith('http://') || envVal.startsWith('https://')) &&
