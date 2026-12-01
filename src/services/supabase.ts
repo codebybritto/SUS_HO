@@ -22,7 +22,12 @@ const sanitizeValue = (val?: string): string => {
 
 const resolveSupabaseUrl = (): string => {
   const envVal = sanitizeValue(import.meta.env.VITE_SUPABASE_URL as string | undefined);
-  if (envVal && envVal.startsWith('http') && envVal.includes('jqgpxlydbijpujjnntci')) {
+  if (
+    envVal &&
+    (envVal.startsWith('http://') || envVal.startsWith('https://')) &&
+    !envVal.includes('xyzcompany') &&
+    !envVal.includes('placeholder')
+  ) {
     return envVal.replace(/\/+$/, '');
   }
   return OFFICIAL_URL;
@@ -30,16 +35,25 @@ const resolveSupabaseUrl = (): string => {
 
 const resolveSupabaseAnonKey = (): string => {
   const envVal = sanitizeValue(import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
-  if (envVal && envVal.trim() === OFFICIAL_ANON_KEY) {
-    return envVal.trim();
+  if (envVal && envVal.startsWith('eyJ') && envVal.length > 50) {
+    return envVal;
   }
   // Se a variável de ambiente não estiver definida ou estiver incorreta/corrompida no host,
   // utiliza a chave oficial validada para garantir conectividade contínua
   return OFFICIAL_ANON_KEY;
 };
 
+const resolveSupabaseServiceRoleKey = (): string => {
+  const envVal = sanitizeValue(import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY as string | undefined);
+  if (envVal && envVal.startsWith('eyJ') && envVal.length > 50) {
+    return envVal;
+  }
+  return OFFICIAL_SERVICE_ROLE_KEY;
+};
+
 const supabaseUrl = resolveSupabaseUrl();
 const supabaseAnonKey = resolveSupabaseAnonKey();
+const supabaseServiceRoleKey = resolveSupabaseServiceRoleKey();
 
 export const isSupabaseConfigured = (): boolean => {
   return Boolean(
@@ -65,7 +79,7 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured()
 let adminClientInstance: SupabaseClient | null = null;
 export const getAdminSupabaseClient = (): SupabaseClient => {
   if (!adminClientInstance) {
-    adminClientInstance = createClient(supabaseUrl!, OFFICIAL_SERVICE_ROLE_KEY, {
+    adminClientInstance = createClient(supabaseUrl!, supabaseServiceRoleKey, {
       auth: {
         persistSession: false,
         autoRefreshToken: false,
