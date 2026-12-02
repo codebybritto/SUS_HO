@@ -3,24 +3,32 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/layout/Navbar';
 import { Navigation, MainTab } from './components/layout/Navigation';
-import { DashboardView } from './components/dashboard/DashboardView';
-import { PatientListView } from './components/patients/PatientListView';
-import { ReportsView } from './components/reports/ReportsView';
-import { AuditLogsView } from './components/audit/AuditLogsView';
-import { AdminView } from './components/admin/AdminView';
-import { PatientDetailModal } from './components/patients/PatientDetailModal';
-import { PatientFormModal } from './components/patients/PatientFormModal';
-import { RecordEvolutionModal } from './components/patients/RecordEvolutionModal';
-import { RecordContactModal } from './components/patients/RecordContactModal';
-import { RecordAbsenceModal } from './components/patients/RecordAbsenceModal';
 import { Patient } from './types';
 import { AppLogo } from './components/common/AppLogo';
 import { Lock, User, ShieldCheck, ArrowRight, CheckCircle2, AlertCircle, KeyRound, HelpCircle, X, LogOut } from 'lucide-react';
+
+const DashboardView = lazy(() => import('./components/dashboard/DashboardView').then((m) => ({ default: m.DashboardView })));
+const PatientListView = lazy(() => import('./components/patients/PatientListView').then((m) => ({ default: m.PatientListView })));
+const ReportsView = lazy(() => import('./components/reports/ReportsView').then((m) => ({ default: m.ReportsView })));
+const AuditLogsView = lazy(() => import('./components/audit/AuditLogsView').then((m) => ({ default: m.AuditLogsView })));
+const AdminView = lazy(() => import('./components/admin/AdminView').then((m) => ({ default: m.AdminView })));
+const PatientDetailModal = lazy(() => import('./components/patients/PatientDetailModal').then((m) => ({ default: m.PatientDetailModal })));
+const PatientFormModal = lazy(() => import('./components/patients/PatientFormModal').then((m) => ({ default: m.PatientFormModal })));
+const RecordEvolutionModal = lazy(() => import('./components/patients/RecordEvolutionModal').then((m) => ({ default: m.RecordEvolutionModal })));
+const RecordContactModal = lazy(() => import('./components/patients/RecordContactModal').then((m) => ({ default: m.RecordContactModal })));
+const RecordAbsenceModal = lazy(() => import('./components/patients/RecordAbsenceModal').then((m) => ({ default: m.RecordAbsenceModal })));
+
+const ViewLoader = () => (
+  <div className="flex items-center justify-center py-20 text-slate-500 text-sm gap-2">
+    <span className="w-5 h-5 border-2 border-slate-300 border-t-blue-600 rounded-full animate-spin" />
+    <span>Carregando módulo...</span>
+  </div>
+);
 
 const MainAppContent: React.FC = () => {
   const { currentUser, login, sessionExpiredMessage, clearSessionExpiredMessage } = useAuth();
@@ -271,6 +279,7 @@ const MainAppContent: React.FC = () => {
           currentTab === 'reports' ? 'max-w-[1720px]' : 'max-w-7xl'
         }`}
       >
+        <Suspense fallback={<ViewLoader />}>
         {currentTab === 'dashboard' && (
           <DashboardView
             onSelectPatient={handleSelectPatient}
@@ -310,9 +319,11 @@ const MainAppContent: React.FC = () => {
         {currentTab === 'audit' && <AuditLogsView />}
 
         {currentTab === 'admin' && <AdminView />}
+        </Suspense>
       </main>
 
       {/* MODALS */}
+      <Suspense fallback={null}>
       {/* 1. Patient Details & Timeline Modal */}
       {selectedPatient && (
         <PatientDetailModal
@@ -390,6 +401,7 @@ const MainAppContent: React.FC = () => {
           }}
         />
       )}
+      </Suspense>
 
       {/* 6. Mandatory Forced Password Change Modal */}
       {currentUser?.mustChangePassword && <ForcedPasswordChangeModal />}

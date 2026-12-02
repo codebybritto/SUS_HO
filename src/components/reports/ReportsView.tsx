@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import * as XLSX from 'xlsx';
 import { exportHtmlToPdf } from '../../utils/pdfExport';
 import {
   FileText,
@@ -527,7 +526,8 @@ export const ReportsView: React.FC = () => {
   };
 
   // Export real Excel .xlsx file with clean formatting and columns
-  const handleExportXLSX = () => {
+  const handleExportXLSX = async () => {
+    const XLSX = await import('xlsx');
     const data = filteredPatients.map((p, idx) => {
       const age = calculateAge(p.birthDate);
       const displayProcs = getPatientDisplayProcedures(p);

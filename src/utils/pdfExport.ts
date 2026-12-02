@@ -1,6 +1,3 @@
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-
 export interface PdfExportOptions {
   orientation?: 'portrait' | 'landscape';
 }
@@ -14,6 +11,11 @@ export async function exportHtmlToPdf(
   filename: string,
   options?: PdfExportOptions
 ): Promise<void> {
+  // Carrega jsPDF e html2canvas sob demanda apenas ao clicar em "Salvar PDF"
+  const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
+    import('jspdf'),
+    import('html2canvas'),
+  ]);
   // Determine orientation: explicit option or detected from HTML
   const isLandscape =
     options?.orientation === 'landscape' ||
